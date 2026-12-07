@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Well Do You Know Us?</title>
+  <style>
+    :root {
+      --bg: #fff0f3;
+      --card: #ffffff;
+      --primary: #ff4d6d;
+      --primary-hover: #c9184a;
+      --text: #2b2d42;
+      --muted: #6c757d;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card);
+      max-width: 480px;
+      width: 100%;
+      padding: 32px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(255, 77, 109, 0.15);
+      text-align: center;
+      position: relative;
+    }
+
+    h1 { font-size: 1.6rem; margin-bottom: 10px; }
+    p { color: var(--muted); line-height: 1.5; margin-bottom: 24px; }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      margin: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: #e9ecef;
+      color: var(--text);
+    }
+
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .option-btn {
+      background: #f8f9fa;
+      color: var(--text);
+      border: 2px solid #dee2e6;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover { border-color: var(--primary); background: #fff0f3; }
+
+    .joke-note {
+      margin-top: 16px;
+      padding: 12px;
+      background: #fff8e7;
+      border-left: 4px solid #ffb703;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      text-align: left;
+      display: none;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start-screen">
+      <h1>Official Relationship Test</h1>
+      <p>Warning: Failing this quiz means you owe me your soul. Are you ready?</p>
+      <button class="btn" onclick="startGame()">Yes, I'm ready</button>
+      <button class="btn btn-secondary" id="runaway-btn">No, I'm scared</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden">
+      <p id="progress" style="font-size: 0.85rem; font-weight: bold; color: var(--primary);"></p>
+      <h1 id="question-text">Question goes here</h1>
+      <div class="options" id="options-container"></div>
+      <div class="joke-note" id="joke-note"></div>
+      <button class="btn hidden" id="next-btn" style="margin-top: 20px;" onclick="nextQuestion()">Next →</button>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="hidden">
+      <h1 id="score-title">You survived!</h1>
+      <p id="final-message"></p>
+      <button class="btn" onclick="location.reload()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CUSTOMIZE YOUR JOKES HERE
+    // ==========================================
+    const questions = [
+      {
+        question: DO you still,remember haunting Adeline,which nick name did Zade give Adeline?",
+        options: [
+          "Mmekerei",
+          "Little Mouse",
+          "Febuary 2nd",
+          "Blue"
+        ],
+        answer: 0, // Index of the right answer (0 = 1st option, 1 = 2nd, etc.)
+        note: " I’d still pick you out of a crowd just by your laugh and I’d still let you be the 'cool mum' to Blue."
+      },
+      {
+        question: "Do you know the muffin man?",
+        options: [
+          "Jingy",
+          "You don't like cooking",
+          "The Sims",
+          "Tomo"
+        ],
+        answer: 2,
+        note: "I do not look like an indian."
+      },
+      {
+        question: "What's the most beautiful girl in the whole wide world's favorite line?",
+        options: [
+          "Sorrying ee",
+          "Naare o robetse",
+          "Anywhoo",
+          "Rihanna looks like you"
+        ],
+        answer: 3,
+        note: "Correct. My code, my rules."
+      }
+    ];
+    // ==========================================
+
+    let currentIdx = 0;
+    let score = 0;
+
+    // Runaway button prank on start screen
+    const runawayBtn = document.getElementById("runaway-btn");
+    runawayBtn.addEventListener("mouseover", () => {
+      const x = Math.random() * 160 - 80;
+      const y = Math.random() * 160 - 80;
+      runawayBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    function startGame() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = questions[currentIdx];
+      document.getElementById("progress").innerText = `Question ${currentIdx + 1} of ${questions.length}`;
+      document.getElementById("question-text").innerText = q.question;
+      document.getElementById("joke-note").style.display = "none";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(index, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIdx, clickedBtn) {
+      const q = questions[currentIdx];
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selectedIdx === q.answer) {
+        score++;
+        clickedBtn.style.borderColor = "#2b9348";
+        clickedBtn.style.background = "#d8f3dc";
+      } else {
+        clickedBtn.style.borderColor = "#d90429";
+        clickedBtn.style.background = "#ffe5ec";
+        allBtns[q.answer].style.borderColor = "#2b9348";
+        allBtns[q.answer].style.background = "#d8f3dc";
+      }
+
+      const noteBox = document.getElementById("joke-note");
+      noteBox.innerText = q.note;
+      noteBox.style.display = "block";
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.remove("hidden");
+      document.getElementById("score-title").innerText = `You scored ${score} / ${questions.length}!`;
+      document.getElementById("final-message").innerText =
+        score === questions.length
+          ? "100%! Okay fine, I'll buy you food instead. Happy anniversary / random Tuesday!"
+          : "Not bad, though we clearly need to review some core memories over dinner.";
+    }
+  </script>
+</body>
+</html>
